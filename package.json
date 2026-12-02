@@ -1,0 +1,26 @@
+{
+  "name": "pd-recon-plugin",
+  "version": "0.1.0",
+  "description": "FuckCode plugin: scoped subfinder -> httpx -> nuclei recon with findings recorded in evidence.db",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.4.3",
+    "effect": "^4.1.0"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.4.3",
+    "@types/bun": "^1.4.5",
+    "effect": "4.1.0",
+    "typescript": "^5.9.3"
+  }
+}
