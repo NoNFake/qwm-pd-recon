@@ -62,7 +62,6 @@ export type ReconResult =
       readonly findings: readonly NucleiFinding[]
       readonly evidenceId: string
       readonly evidencePath: string
-      readonly command: string
       readonly warnings: readonly string[]
     }
   | { readonly ok: false; readonly message: string }
@@ -453,11 +452,13 @@ export async function runRecon(input: ReconInput, settings: Settings): Promise<R
   const subsFile = path.join(dir, "subs.txt")
   const urlsFile = path.join(dir, "urls.txt")
   const commands = buildCommands(value, { subsFile, urlsFile }, settings.proxy)
+  const executed: string[] = []
   const warnings: string[] = []
   const raw: string[] = []
 
   try {
     const subfinder = await exec(commands.subfinder, 120_000)
+    executed.push(commands.subfinder.join(" "))
     raw.push(`$ ${commands.subfinder.join(" ")}`, subfinder.stdout, subfinder.stderr)
     if (subfinder.error || subfinder.code !== 0) {
       return { ok: false, message: describeFailure("subfinder", commands.subfinder, subfinder) }
@@ -475,6 +476,7 @@ export async function runRecon(input: ReconInput, settings: Settings): Promise<R
     }
 
     const httpx = await exec(commands.httpx, 300_000)
+    executed.push(commands.httpx.join(" "))
     raw.push(`$ ${commands.httpx.join(" ")}`, httpx.stdout, httpx.stderr)
     if (httpx.error || httpx.code !== 0) {
       return { ok: false, message: describeFailure("httpx", commands.httpx, httpx) }
@@ -494,6 +496,7 @@ export async function runRecon(input: ReconInput, settings: Settings): Promise<R
       if (which("nuclei") === null) return { ok: false, message: "missing on PATH: nuclei" }
       fs.writeFileSync(urlsFile, live.map((entry) => entry.url).join("\n"))
       const nuclei = await exec(commands.nuclei, 600_000)
+      executed.push(commands.nuclei.join(" "))
       raw.push(`$ ${commands.nuclei.join(" ")}`, nuclei.stdout, nuclei.stderr)
       if (nuclei.error || nuclei.code !== 0) {
         return { ok: false, message: describeFailure("nuclei", commands.nuclei, nuclei) }
@@ -505,7 +508,7 @@ export async function runRecon(input: ReconInput, settings: Settings): Promise<R
     const evidenceId = writeEvidence({
       evidenceDir: settings.evidenceDir,
       domain: value.domain,
-      command: `${commands.subfinder.join(" ")} && ${commands.httpx.join(" ")} && ${commands.nuclei.join(" ")}`,
+      command: executed.join(" && "),
       rawOutput: raw.join("\n"),
       findings,
     })
@@ -517,7 +520,6 @@ export async function runRecon(input: ReconInput, settings: Settings): Promise<R
       findings,
       evidenceId,
       evidencePath: path.join(settings.evidenceDir, evidenceId + ".log"),
-      command: commands.nuclei.join(" "),
       warnings,
     }
   } finally {
