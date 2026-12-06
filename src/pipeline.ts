@@ -8,6 +8,7 @@ export type Severity = "info" | "low" | "medium" | "high" | "critical"
 export interface Scope {
   readonly domains: readonly string[]
   readonly cidrs: readonly string[]
+  readonly ports?: readonly number[]
 }
 
 export interface Settings {
@@ -173,6 +174,9 @@ export function loadSettings(projectDir: string): Settings {
   const project = readPentest(projectDir)
   const pentest: Obj = { ...global, ...project }
   const scope: Obj = { ...obj(global?.scope), ...obj(project?.scope) }
+  const ports = Array.isArray(scope.ports)
+    ? scope.ports.filter((port): port is number => typeof port === "number" && Number.isInteger(port) && port > 0 && port <= 65535)
+    : []
   const evidenceDir =
     typeof pentest.evidenceDir === "string" && path.isAbsolute(pentest.evidenceDir)
       ? pentest.evidenceDir
@@ -180,7 +184,11 @@ export function loadSettings(projectDir: string): Settings {
 
   return {
     enabled: pentest.enabled === true,
-    scope: { domains: strings(scope.domains), cidrs: strings(scope.cidrs) },
+    scope: {
+      domains: strings(scope.domains),
+      cidrs: strings(scope.cidrs),
+      ...(ports.length ? { ports } : {}),
+    },
     proxy: typeof pentest.proxy === "string" && pentest.proxy.trim() ? pentest.proxy.trim() : undefined,
     evidenceDir,
   }
@@ -209,6 +217,19 @@ export function checkDomain(scope: Scope, domain: string): { allowed: boolean; r
     allowed: false,
     reason: `${normalized} is outside pentest.scope.domains (${scope.domains.join(", ")})`,
   }
+}
+
+export function checkUrl(scope: Scope, url: URL): { allowed: boolean; reason: string } {
+  const check = checkDomain(scope, url.hostname)
+  if (!check.allowed) return check
+  const port = url.port ? Number(url.port) : url.protocol === "https:" ? 443 : 80
+  if (scope.ports?.length && !scope.ports.includes(port)) {
+    return {
+      allowed: false,
+      reason: `${url.hostname}:${port} is outside pentest.scope.ports (${scope.ports.join(", ")})`,
+    }
+  }
+  return check
 }
 
 export function normalizeInput(
@@ -484,7 +505,7 @@ export async function runRecon(input: ReconInput, settings: Settings): Promise<R
 
     const live = parseHttpxJson(httpx.stdout).filter((entry) => {
       try {
-        return checkDomain(settings.scope, new URL(entry.url).hostname).allowed
+        return checkUrl(settings.scope, new URL(entry.url)).allowed
       } catch {
         return false
       }

@@ -3,7 +3,7 @@ import { Effect, Schema } from "effect"
 import { checkDomain, loadSettings, renderRecon, runRecon } from "./pipeline"
 
 const PROMPT =
-  "For initial black-box domain reconnaissance, call pd_recon(domain) instead of chaining subfinder, httpx, and nuclei manually in shell. It discovers subdomains, probes live HTTP services, runs nuclei templates, and records results into evidence.db."
+  "For initial black-box domain reconnaissance, call pd_recon(domain) instead of chaining subfinder, httpx, and nuclei manually in shell. It discovers subdomains, probes live HTTP services, runs nuclei templates, and records results into evidence.db. In FuckCode, prefer the built-in recon tool when it is available; pd_recon is for plain OpenCode, CI, or host-local ProjectDiscovery runs."
 
 const Input = Schema.Struct({
   domain: Schema.String.annotate({
@@ -54,7 +54,7 @@ export default Plugin.define({
       editor.add({
         name: "pd_recon",
         description:
-          "Run first-pass black-box recon for an in-scope domain: subfinder -> httpx -> nuclei. Returns subdomains, live URLs with statuses/titles/tech, and nuclei findings. Records the run and findings in evidence.db so /findings and report_gen see them.",
+          "Run first-pass black-box recon for an in-scope domain: subfinder -> httpx -> nuclei. Returns subdomains, live URLs with statuses/titles/tech, and nuclei findings. Records the run and findings in evidence.db so /findings and report_gen see them. In FuckCode, prefer the built-in recon tool when available; use pd_recon in plain OpenCode, CI, or host-local runs.",
         input: Input,
         output: Output,
         options: { codemode: true },

@@ -10,6 +10,14 @@ built in.
 It refuses to run unless the domain is inside `pentest.scope.domains`.
 Only use it on targets you are authorized to test.
 
+When to use
+------------------------
+
+In FuckCode, the built-in `recon` tool already runs this chain in the
+pentest sandbox and records findings. Prefer it when available. `pd_recon`
+is for plain OpenCode, CI, or a host where the ProjectDiscovery tools are
+installed locally; it also enforces `pentest.scope.ports` on live URLs.
+
 
 Requirements
 ------------------------

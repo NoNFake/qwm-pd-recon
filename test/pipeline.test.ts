@@ -6,6 +6,7 @@ import { Database } from "bun:sqlite"
 import {
   buildCommands,
   checkDomain,
+  checkUrl,
   normalizeInput,
   parseHttpxJson,
   parseJsonc,
@@ -34,6 +35,15 @@ test("checkDomain allows the root and its subdomains only", () => {
   expect(checkDomain(scope, "notexample.com").allowed).toBe(false)
   expect(checkDomain(scope, "example.com.evil.test").allowed).toBe(false)
   expect(checkDomain({ domains: [], cidrs: [] }, "example.com").allowed).toBe(false)
+})
+
+test("checkUrl enforces scope ports", () => {
+  const scoped = { domains: ["example.com"], cidrs: [], ports: [443] }
+  expect(checkUrl(scoped, new URL("https://example.com/x")).allowed).toBe(true)
+  expect(checkUrl(scoped, new URL("http://example.com/x")).allowed).toBe(false)
+  expect(checkUrl(scoped, new URL("https://example.com:8443/x")).allowed).toBe(false)
+  expect(checkUrl(scoped, new URL("https://evil.test/x")).allowed).toBe(false)
+  expect(checkUrl({ domains: ["example.com"], cidrs: [] }, new URL("http://example.com/x")).allowed).toBe(true)
 })
 
 test("normalizeInput defaults and rejects bad values", () => {
