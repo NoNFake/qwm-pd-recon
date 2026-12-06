@@ -1,13 +1,15 @@
 {
-  "name": "pd-recon-plugin",
-  "version": "0.1.0",
+  "name": "@nonfake/qwm-pd-recon",
+  "version": "1.0.0",
   "description": "FuckCode plugin: scoped subfinder -> httpx -> nuclei recon with findings recorded in evidence.db",
   "type": "module",
+  "license": "MIT",
   "exports": {
     ".": "./src/index.ts"
   },
   "files": [
-    "src"
+    "src",
+    "readme"
   ],
   "scripts": {
     "test": "bun test",
