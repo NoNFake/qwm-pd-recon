@@ -9,7 +9,8 @@
   },
   "files": [
     "src",
-    "readme"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "bun test",
