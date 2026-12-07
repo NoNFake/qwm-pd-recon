@@ -41,6 +41,22 @@ ProjectDiscovery tools on PATH:
 Install
 ------------------------
 
+Install from npm:
+
+fuckcode plugin add @nonfake/qwm-pd-recon
+
+Or add the package to `~/.config/fuckcode/fuckcode.jsonc`
+(or a project `fuckcode.jsonc` / `opencode.jsonc`):
+
+"plugins": ["@nonfake/qwm-pd-recon"]
+
+No global `npm install` is needed: FuckCode/OpenCode loads the
+package and provides `effect` and `@opencode/plugin`.
+
+
+Install from a clone
+------------------------
+
 git clone https://github.com/NoNFake/qwm-pd-recon.git
 cd qwm-pd-recon
 bun install
