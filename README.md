@@ -1,4 +1,4 @@
-pd-recon
+qwm-pd-recon
 ------------------------
 
 [!] Read first
@@ -41,8 +41,8 @@ ProjectDiscovery tools on PATH:
 Install
 ------------------------
 
-git clone <repo-url> pd-recon-plugin
-cd pd-recon-plugin
+git clone https://github.com/NoNFake/qwm-pd-recon.git
+cd qwm-pd-recon
 bun install
 
 
@@ -50,7 +50,7 @@ Add the plugin directory to `~/.config/fuckcode/fuckcode.jsonc`:
 
 ```jsonc
 "plugins": [
-  "/absolute/path/to/pd-recon-plugin"
+  "/absolute/path/to/qwm-pd-recon"
 ]
 ```
 

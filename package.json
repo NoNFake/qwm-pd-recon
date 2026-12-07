@@ -4,6 +4,10 @@
   "description": "FuckCode plugin: scoped subfinder -> httpx -> nuclei recon with findings recorded in evidence.db",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NoNFake/qwm-pd-recon.git"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
